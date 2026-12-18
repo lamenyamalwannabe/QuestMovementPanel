@@ -117,10 +117,17 @@
                 android:paddingBottom="8dp" />
 
             <EditText
+                android:id="@+id/editConnectionHost"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Quest IP address (e.g. 192.168.1.232)"
+                android:inputType="textUri" />
+
+            <EditText
                 android:id="@+id/editConnectionPort"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Session port (e.g. 42135)"
+                android:hint="Connection port (e.g. 43299)"
                 android:inputType="number" />
 
             <Button

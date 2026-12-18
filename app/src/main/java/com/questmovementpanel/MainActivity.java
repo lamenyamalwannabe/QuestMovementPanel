@@ -170,7 +170,7 @@ public class MainActivity extends AppCompatActivity {
                 try {
                     AdbManager.getInstance(this).connect(finalHost, finalPort);
                     getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                            .putString(PREF_CONNECTION_HOST, finalHost)
+                            .edit().putString(PREF_CONNECTION_HOST, finalHost)
                             .putInt(PREF_CONNECTION_PORT, finalPort).apply();
                     runOnUiThread(() -> {
                         btnConnect.setEnabled(true);

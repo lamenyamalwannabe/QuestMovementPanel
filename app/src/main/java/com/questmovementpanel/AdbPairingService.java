@@ -245,10 +245,27 @@ public class AdbPairingService extends Service {
             // After pairing, listen for the session port to auto-connect
             startConnectMdnsDiscovery();
         } catch (Exception e) {
-            updateNotification(buildResultNotification(false, e.getMessage()));
+            updateNotification(buildResultNotification(false, describeError(e)));
             stopForeground(false);
             stopSelf();
         }
+    }
+
+    private String describeError(Throwable error) {
+        StringBuilder details = new StringBuilder();
+        Throwable current = error;
+        int depth = 0;
+        while (current != null && depth < 4) {
+            if (depth > 0) details.append(" | caused by: ");
+            details.append(current.getClass().getSimpleName());
+            String message = current.getMessage();
+            if (message != null && !message.trim().isEmpty()) {
+                details.append(": ").append(message);
+            }
+            current = current.getCause();
+            depth++;
+        }
+        return details.toString();
     }
 
     // -----------------------------------------------------------------------

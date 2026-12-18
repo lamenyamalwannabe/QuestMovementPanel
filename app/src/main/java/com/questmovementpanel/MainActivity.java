@@ -88,7 +88,7 @@ public class MainActivity extends AppCompatActivity {
             btnExecute.performClick();
         });
         btnPullMode.setOnClickListener(v -> {
-            editCommand.setText("setprop debug.oculus.headlock 1\\ni=1\\nwhile [ $i -lt 4 ]; do\\n  setprop debug.oculus.headlock.translation.z -$(awk -v i=$i 'BEGIN {print i * 0.6}')\\n  i=$((i + 1))\\ndone\\nsetprop debug.oculus.headlock.translation.z 0\\nsetprop debug.oculus.headlock 0");
+            editCommand.setText("setprop debug.oculus.headlock 1; i=1; while [ $i -lt 4 ]; do setprop debug.oculus.headlock.translation.z -$(awk -v i=$i 'BEGIN {print i * 0.6}'); i=$((i + 1)); done; setprop debug.oculus.headlock.translation.z 0; setprop debug.oculus.headlock 0");
             btnExecute.performClick();
         });
 

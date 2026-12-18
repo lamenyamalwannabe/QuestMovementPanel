@@ -61,10 +61,33 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Tap Start Pairing. The app detects the port automatically via mDNS. A notification will appear — pull it down and type the 6-digit code shown in Settings, without leaving Settings."
+                android:text="Enter the pairing port and 6-digit code shown in Quest Settings. The code is entered right here in the app."
                 android:textSize="12sp"
                 android:textColor="#888888"
                 android:paddingBottom="8dp" />
+
+
+            <EditText
+                android:id="@+id/editPairingPort"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Pairing port from Pair with code screen"
+                android:inputType="number" />
+
+            <EditText
+                android:id="@+id/editPairingCode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="6-digit pairing code"
+                android:inputType="numberPassword"
+                android:maxLength="6" />
+
+            <Button
+                android:id="@+id/btnPairWithCode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Pair with code"
+                android:layout_marginTop="8dp" />
 
             <Button
                 android:id="@+id/btnStartPairing"

@@ -39,6 +39,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvConnectedStatus;
     private EditText editConnectionHost;
     private EditText editConnectionPort;
+    private EditText editPairingPort;
+    private EditText editPairingCode;
     private TextView tvPairingStatus;
     private TextView tvConnectionStatus;
     private EditText editCommand;
@@ -76,11 +78,14 @@ public class MainActivity extends AppCompatActivity {
         tvPairingStatus    = findViewById(R.id.tvPairingStatus);
         editConnectionHost = findViewById(R.id.editConnectionHost);
         editConnectionPort = findViewById(R.id.editConnectionPort);
+        editPairingPort = findViewById(R.id.editPairingPort);
+        editPairingCode = findViewById(R.id.editPairingCode);
         tvConnectionStatus = findViewById(R.id.tvConnectionStatus);
         editCommand        = findViewById(R.id.editCommand);
         tvOutput           = findViewById(R.id.tvOutput);
 
         Button btnStartPairing = findViewById(R.id.btnStartPairing);
+        Button btnPairWithCode = findViewById(R.id.btnPairWithCode);
         Button btnConnect      = findViewById(R.id.btnConnect);
         Button btnDisconnect   = findViewById(R.id.btnDisconnect);
         Button btnExecute      = findViewById(R.id.btnExecute);
@@ -138,6 +143,68 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
             launchPairingService();
+        });
+
+        // Pair directly inside the app; this avoids Quest notification RemoteInput,
+        // which may not open on the headset's system UI.
+        btnPairWithCode.setOnClickListener(v -> {
+            String host = editConnectionHost.getText().toString().trim();
+            String pairingPortText = editPairingPort.getText().toString().trim();
+            String code = editPairingCode.getText().toString().trim();
+            String sessionPortText = editConnectionPort.getText().toString().trim();
+            if (host.isEmpty() || pairingPortText.isEmpty() || code.isEmpty()) {
+                tvPairingStatus.setText("Enter the Quest IP, pairing port, and 6-digit code.");
+                tvPairingStatus.setTextColor(getColor(android.R.color.holo_orange_dark));
+                return;
+            }
+            final int pairingPort;
+            final int sessionPort;
+            try {
+                pairingPort = Integer.parseInt(pairingPortText);
+                sessionPort = sessionPortText.isEmpty() ? -1 : Integer.parseInt(sessionPortText);
+            } catch (NumberFormatException e) {
+                tvPairingStatus.setText("The port must be a number.");
+                tvPairingStatus.setTextColor(getColor(android.R.color.holo_red_dark));
+                return;
+            }
+            if (!code.matches("\\d{6}")) {
+                tvPairingStatus.setText("Enter the 6-digit code shown by Quest.");
+                tvPairingStatus.setTextColor(getColor(android.R.color.holo_orange_dark));
+                return;
+            }
+            btnPairWithCode.setEnabled(false);
+            tvPairingStatus.setText("Pairing with Quest...");
+            tvPairingStatus.setTextColor(getColor(android.R.color.darker_gray));
+            executor.submit(() -> {
+                try {
+                    AdbManager.getInstance(this).pair(host, pairingPort, code);
+                    runOnUiThread(() -> {
+                        tvPairingStatus.setText("Pairing successful. Connecting...");
+                        tvPairingStatus.setTextColor(getColor(android.R.color.holo_green_dark));
+                    });
+                    if (sessionPort > 0) {
+                        AdbManager.getInstance(this).connect(host, sessionPort);
+                        getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                                .putString(PREF_CONNECTION_HOST, host)
+                                .putInt(PREF_CONNECTION_PORT, sessionPort).apply();
+                        runOnUiThread(() -> showConnected("Connected — port " + sessionPort));
+                    } else {
+                        runOnUiThread(() -> {
+                            tvPairingStatus.setText("Pairing successful! Now enter the connection port and tap Connect manually.");
+                            tvPairingStatus.setTextColor(getColor(android.R.color.holo_green_dark));
+                        });
+                    }
+                } catch (Exception e) {
+                    String detail = e.getClass().getSimpleName()
+                            + (e.getMessage() == null ? "" : ": " + e.getMessage());
+                    runOnUiThread(() -> {
+                        tvPairingStatus.setText("Pairing/connection failed: " + detail);
+                        tvPairingStatus.setTextColor(getColor(android.R.color.holo_red_dark));
+                    });
+                } finally {
+                    runOnUiThread(() -> btnPairWithCode.setEnabled(true));
+                }
+            });
         });
 
         btnConnect.setOnClickListener(v -> {

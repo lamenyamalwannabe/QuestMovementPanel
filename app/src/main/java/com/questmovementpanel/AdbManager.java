@@ -60,8 +60,8 @@ public class AdbManager {
      * @param code  6-digit PIN
      * @throws Exception if pairing fails
      */
-    public void pair(int port, String code) throws Exception {
-        MyAdbConnectionManager.getInstance(context).pair(ADB_HOST, port, code);
+    public void pair(String host, int port, String code) throws Exception {
+        MyAdbConnectionManager.getInstance(context).pair(host, port, code);
     }
 
     /**
@@ -73,7 +73,11 @@ public class AdbManager {
      * @throws Exception if the connection fails
      */
     public void connect(int port) throws Exception {
-        MyAdbConnectionManager.getInstance(context).connect(ADB_HOST, port);
+        connect(ADB_HOST, port);
+    }
+
+    public void connect(String host, int port) throws Exception {
+        MyAdbConnectionManager.getInstance(context).connect(host, port);
     }
 
     /** Closes the active ADB session. Safe to call even if not connected. */

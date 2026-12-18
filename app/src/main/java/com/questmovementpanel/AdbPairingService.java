@@ -70,6 +70,7 @@ public class AdbPairingService extends Service {
 
     // Pairing port discovered via mDNS (fallback if the int extra is missing from the reply)
     private volatile int detectedPairingPort = -1;
+    private volatile String detectedPairingHost = AdbManager.ADB_HOST;
 
     private NsdManager nsdManager;
     private NsdManager.DiscoveryListener pairingDiscoveryListener;
@@ -126,7 +127,8 @@ public class AdbPairingService extends Service {
 
                 final String finalCode = code;
                 final int finalPort = port;
-                executor.submit(() -> doPairing(finalPort, finalCode));
+                final String finalHost = detectedPairingHost;
+                executor.submit(() -> doPairing(finalHost, finalPort, finalCode));
                 break;
 
             case ACTION_STOP:
@@ -189,6 +191,7 @@ public class AdbPairingService extends Service {
                 int port = info.getPort();
                 if (!isPortOccupiedLocally(port)) return;
                 detectedPairingPort = port;
+                if (info.getHost() != null) detectedPairingHost = info.getHost().getHostAddress();
                 updateNotification(buildCodeInputNotification(port));
             }
         };
@@ -227,8 +230,9 @@ public class AdbPairingService extends Service {
             @Override public void onServiceResolved(NsdServiceInfo info) {
                 int port = info.getPort();
                 if (!isPortOccupiedLocally(port)) return;
+                String host = info.getHost() != null ? info.getHost().getHostAddress() : AdbManager.ADB_HOST;
                 stopConnectMdnsDiscovery();
-                executor.submit(() -> doConnect(port));
+                executor.submit(() -> doConnect(host, port));
             }
         };
     }
@@ -237,9 +241,9 @@ public class AdbPairingService extends Service {
     // Pairing
     // -----------------------------------------------------------------------
 
-    private void doPairing(int port, String code) {
+    private void doPairing(String host, int port, String code) {
         try {
-            AdbManager.getInstance(this).pair(port, code);
+            AdbManager.getInstance(this).pair(host, port, code);
             updateNotification(buildResultNotification(true, null));
             stopForeground(false);
             // After pairing, listen for the session port to auto-connect
@@ -272,9 +276,9 @@ public class AdbPairingService extends Service {
     // Auto-connect
     // -----------------------------------------------------------------------
 
-    private void doConnect(int port) {
+    private void doConnect(String host, int port) {
         try {
-            AdbManager.getInstance(this).connect(port);
+            AdbManager.getInstance(this).connect(host, port);
             Intent broadcast = new Intent(ACTION_CONNECTED);
             broadcast.putExtra(EXTRA_CONNECTED_PORT, port);
             sendBroadcast(broadcast);

@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.QuestMovementPanel" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <item name="colorPrimary">#6A1B9A</item>
+        <item name="colorPrimaryVariant">#38006B</item>
+        <item name="colorSecondary">#00BCD4</item>
+    </style>
+</resources>

@@ -26,6 +26,7 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String PREFS_NAME = "adb_prefs";
     private static final String PREF_CONNECTION_PORT = "connection_port";
+    private static final String PREF_CONNECTION_HOST = "connection_host";
 
     private ExecutorService executor;
     private CommandExecutor commandExecutor;
@@ -36,6 +37,7 @@ public class MainActivity extends AppCompatActivity {
     private View layoutConnection;
 
     private TextView tvConnectedStatus;
+    private EditText editConnectionHost;
     private EditText editConnectionPort;
     private TextView tvPairingStatus;
     private TextView tvConnectionStatus;
@@ -72,6 +74,7 @@ public class MainActivity extends AppCompatActivity {
         layoutConnection   = findViewById(R.id.layoutConnection);
         tvConnectedStatus  = findViewById(R.id.tvConnectedStatus);
         tvPairingStatus    = findViewById(R.id.tvPairingStatus);
+        editConnectionHost = findViewById(R.id.editConnectionHost);
         editConnectionPort = findViewById(R.id.editConnectionPort);
         tvConnectionStatus = findViewById(R.id.tvConnectionStatus);
         editCommand        = findViewById(R.id.editCommand);
@@ -93,7 +96,10 @@ public class MainActivity extends AppCompatActivity {
         });
 
 
-        // Restore saved port
+        // Restore saved host and port
+        String savedHost = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(PREF_CONNECTION_HOST, "192.168.1.232");
+        editConnectionHost.setText(savedHost);
         int savedPort = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .getInt(PREF_CONNECTION_PORT, 0);
         if (savedPort > 0) editConnectionPort.setText(String.valueOf(savedPort));
@@ -135,7 +141,13 @@ public class MainActivity extends AppCompatActivity {
         });
 
         btnConnect.setOnClickListener(v -> {
+            String host = editConnectionHost.getText().toString().trim();
             String portStr = editConnectionPort.getText().toString().trim();
+            if (host.isEmpty()) {
+                tvConnectionStatus.setText("Enter the Quest IP address");
+                tvConnectionStatus.setTextColor(getColor(android.R.color.holo_orange_dark));
+                return;
+            }
             if (portStr.isEmpty()) {
                 tvConnectionStatus.setText("Enter a port");
                 tvConnectionStatus.setTextColor(getColor(android.R.color.holo_orange_dark));
@@ -153,11 +165,13 @@ public class MainActivity extends AppCompatActivity {
             tvConnectionStatus.setTextColor(getColor(android.R.color.darker_gray));
 
             final int finalPort = port;
+            final String finalHost = host;
             executor.submit(() -> {
                 try {
-                    AdbManager.getInstance(this).connect(finalPort);
+                    AdbManager.getInstance(this).connect(finalHost, finalPort);
                     getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                            .edit().putInt(PREF_CONNECTION_PORT, finalPort).apply();
+                            .putString(PREF_CONNECTION_HOST, finalHost)
+                            .putInt(PREF_CONNECTION_PORT, finalPort).apply();
                     runOnUiThread(() -> {
                         btnConnect.setEnabled(true);
                         showConnected("Connected — port " + finalPort);
